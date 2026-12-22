@@ -1,1 +1,81 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moto Packing List</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; }
+    h1 { font-size: 1.5rem; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input[type=text] { flex: 1; padding: 10px; font-size: 1rem; }
+    button { padding: 10px 14px; font-size: 1rem; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ddd; }
+    li.done span { text-decoration: line-through; color: #888; }
+    li span { flex: 1; }
+    .remove { background: none; border: none; color: #c00; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>Moto Packing List</h1>
+
+  <form id="add-form">
+    <input type="text" id="new-item" placeholder="Add an item..." required>
+    <button type="submit">Add</button>
+  </form>
+
+  <ul id="list"></ul>
+
+  <script>
+    // Load saved items, or start with a few defaults
+    let items = JSON.parse(localStorage.getItem('packingItems')) || [
+      { text: 'Helmet', done: false },
+      { text: 'Riding gloves', done: false },
+      { text: 'Rain gear', done: false },
+      { text: 'Tire repair kit', done: false }
+    ];
+
+    function save() {
+      localStorage.setItem('packingItems', JSON.stringify(items));
+    }
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      items.forEach((item, i) => {
+        const li = document.createElement('li');
+        if (item.done) li.className = 'done';
+
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = item.done;
+        box.onchange = () => { items[i].done = box.checked; save(); render(); };
+
+        const label = document.createElement('span');
+        label.textContent = item.text;
+
+        const del = document.createElement('button');
+        del.className = 'remove';
+        del.textContent = '✕';
+        del.onclick = () => { items.splice(i, 1); save(); render(); };
+
+        li.append(box, label, del);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-form').onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-item');
+      items.push({ text: input.value.trim(), done: false });
+      input.value = '';
+      save();
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
